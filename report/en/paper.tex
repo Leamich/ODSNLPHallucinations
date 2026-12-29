@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[english]{babel}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.5em}
+\usepackage{amsmath,amssymb,booktabs,xcolor,graphicx}
+\usepackage[colorlinks=true,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\definecolor{ink}{RGB}{22,62,85}
+\newcommand{\lead}[1]{\par\medskip\indent\textbf{\color{ink}#1}\quad}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\color{ink}Detecting Hallucinations in Grounded Question Answering Using Hidden States}
+\author{Mikhail Leontyev\\ \small HSE University, Saint Petersburg}
+\date{ODS NLP Course \enspace / \enspace Fall 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This study evaluates linear probing of Qwen2.5-0.5B hidden states for
+hallucination detection in grounded question answering. We compare eight
+methods on 689 SMILES responses. The methods differ in their access to
+the generator's internal representations and to the target labels.
+The linear classifier achieves an AUROC of 0.760 under stratified
+cross-validation and 0.759 when folds are grouped by context.
+Its AUROC exceeds that of the external verifier HHEM-2.1-Open by 0.020
+(95\% confidence interval $[-0.022, 0.064]$).
+The AUROC estimate is stable across the two splitting schemes, and the
+comparison with HHEM remains inconclusive.
+The code and experimental results are available at
+\url{https://github.com/Leamich/ODSNLPHallucinations}.
+\end{abstract}
+
+\section{Introduction}
+In grounded question answering, a language model can generate claims
+that contradict or lack support from the supplied context. Detecting
+these hallucinations is a binary classification task at the response
+level. The label reflects whether the response's claims are consistent
+with the supplied context, given the question.
+
+Detection methods draw on different sources of evidence about response
+reliability. External verifiers assess the semantic consistency of a
+response with its context. Uncertainty measures use token probability
+distributions or variation across repeated generations. Another approach
+extracts features from intermediate layers of the generator. If the
+activations are available during generation, this approach can estimate
+hallucination risk without sampling additional responses.
+
+We assess how informative a language model's hidden representations are
+for hallucination detection. We compare a linear classifier on hidden
+states with lexical models, external verifiers, and scores from the
+generator itself. We also examine how classification performance
+changes when training and validation folds share no contexts.
+
+\section{Related Work}
+Azaria and Mitchell~\cite{saplma} showed that intermediate language
+model activations can be used to classify statements by truthfulness.
+Accuracy on balanced datasets ranged from 71\% to 83\%, depending on the
+base model. In grounded question answering, the target label also depends
+on the context, which limits the applicability of those estimates to
+contextual hallucination detection.
+
+Manakul et al.~\cite{selfcheck} proposed SelfCheckGPT, which uses
+disagreement among multiple generations for the same prompt as a signal
+of hallucination. SMILES provides one response per question. Our
+comparison therefore covers methods that operate on a single generation.
+
+\newpage
+On the question-answering subset of RAGTruth, Niu et al.~\cite{ragtruth}
+reported response-level $F_1$ scores of 43.7\% for SelfCheckGPT, 45.6\%
+for zero-shot GPT-4 Turbo, and 68.2\% for fine-tuned Llama-2-13B.
+On the summarization task from the same corpus, Vectara~\cite{hhem}
+reports balanced accuracies of 64.42\% for HHEM-2.1-Open, 62.62\% for
+GPT-4, and 58.49\% for GPT-3.5 Turbo. Differences in tasks, training
+protocols, and metrics preclude direct comparisons with the SMILES
+results. In this study, HHEM is evaluated on the same responses as the
+other methods.
+
+\section{Task and Method}
+Let $c$ denote the context, $q$ the question, $a=(a_1,\ldots,a_T)$
+the generated response, and $y\in\{0,1\}$ the hallucination label.
+For each instance, the goal is to compute a score $s(c,q,a)$ that ranks
+responses in descending order of hallucination risk. The positive class
+corresponds to $y=1$.
+
+\lead{Hidden-state aggregation.}
+We use the Qwen2.5-0.5B base model with frozen weights~\cite{qwen,smiles}.
+Let $h_{\ell,t}\in\mathbb{R}^{896}$ be the hidden state at position $t$
+in layer $\ell$, with the embedding output indexed as layer zero. For
+each of eight intermediate layers, we apply elementwise max pooling
+over the set $A$ of response positions retained after truncation.
+The concatenated vectors form the representation
+\[
+ z_{\ell,j}=\max_{t\in A}h_{\ell,t,j},\qquad
+ z=[z_8;\ldots;z_{15}]\in\mathbb{R}^{7168}.
+\]
+
+\lead{Linear probing.}
+We standardize the features and apply principal component analysis (PCA)
+to reduce the dimension to 128. We then fit logistic regression with
+$L_2$ regularization ($C=0.3$) and class weights inversely proportional
+to class frequencies. The resulting score is
+\[
+ s_{\mathrm{probe}}=\sigma\!\left(w^\top P D^{-1}(z-\mu)+b\right),
+\]
+where $\mu$ is the vector of feature means, $D$ is the diagonal matrix
+of standard deviations, $P$ is the projection matrix onto the principal
+components, and $b$ accounts for the additional centering in PCA.
+All preprocessing and classifier parameters are estimated on the training
+portion of each split.
+
+\section{Data}
+We use the SMILES dataset~\cite{smiles}, which is derived from
+SQuAD~\cite{squad}. Each instance contains a context, a question, and a
+response from Qwen2.5-0.5B. The ChatML-formatted instruction limits
+responses to one sentence and directs the model to abstain when the
+context provides insufficient information.
+
+The SMILES organizers supplied automatic labels that assign unsupported
+and incorrect answers to the positive class. The labeling algorithm is
+unpublished, so its treatment of paraphrases and appropriate abstentions
+is unknown.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Subset & Instances & $y=1$ & $y=0$\\
+\midrule
+Labeled dataset & 689 & 483 & 206\\
+Validation fold under stratification & 137--138 & 96--97 & 41--42\\
+Validation fold under context grouping & 137--138 & 85--103 & 35--52\\
+Unlabeled test set & 100 & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+The labeled dataset contains 689 unique questions and 538 contexts.
+Each context has up to five questions. We exclude the unlabeled test
+set from the evaluation.
+
+\lead{Sequence length limits.}
+The original SMILES experiment limits the combined prompt and response
+to 512 tokens. A total of 152 instances reach this limit, including 132
+positives. If truncation removes the entire response, we use the last
+available hidden state in place of the pooled representation. DeBERTa
+applies the same limit to the context--response pair, affecting 103
+instances. HHEM and the Qwen uncertainty measures process the full
+sequences.
+
+\newpage
+\section{Experimental Protocol}
+\subsection{Evaluation}
+The primary metric is AUROC. We also report average precision (AP) and
+$F_1$ for the positive class, as well as accuracy. With a positive-class
+prevalence of 70.1\%, a constant classifier that labels every response
+as hallucinated attains $F_1=0.824$.
+
+We use two five-fold cross-validation schemes. The first stratifies by
+class and shuffles instances (seed 42). The second (\emph{GroupKFold})
+assigns all questions associated with the same context to a single fold.
+Groups are defined by exact text matches, so semantically similar
+contexts may appear in different folds. We compute all metrics on the
+pooled out-of-fold predictions.
+
+For classifiers trained on SMILES, we use a fixed threshold of 0.5.
+For the remaining methods, we choose the threshold that maximizes accuracy
+on the four training folds, including thresholds that yield constant
+predictions. For these methods, the target labels are used only for
+threshold selection, so the rankings are identical across the two
+cross-validation schemes.
+
+\lead{Statistical analysis.}
+We construct paired 95\% confidence intervals for AUROC differences
+using a cluster bootstrap. In each of 2000 iterations (seed 42), we draw
+538 contexts with replacement, including all questions associated with
+each sampled context. We compute the differences on the same resample
+for all methods. The endpoints are the 2.5th and 97.5th percentiles.
+The predictions are held fixed during resampling, so the intervals
+exclude variation due to refitting. We apply no correction for multiple
+comparisons.
+
+\subsection{Comparison Methods}
+\lead{Lexical features.}
+Two logistic regression models ($C=1$, with class balancing) use
+TF--IDF features from either the response alone or the concatenated
+prompt and response. The vocabulary includes unigrams and bigrams
+that occur in at least two training documents. We use sublinear term
+frequency scaling. We estimate the vocabulary and IDF separately for
+each training split.
+
+\lead{External verification.}
+In natural language inference (NLI), the context serves as the premise
+and the response as the hypothesis. For DeBERTa-v3-xsmall~\cite{nli},
+the risk score is $1-p(\mathrm{entailment})$. For
+HHEM-2.1-Open~\cite{hhem}, we use the original FLAN-T5 template and
+take the probability of the hallucination class at the first position.
+Both models are used without fine-tuning. The question is omitted from
+the input, which limits detection of irrelevant responses that remain
+consistent with the context.
+
+\lead{Generator uncertainty.}
+Let $p_t(v)=p(v\mid c,q,a_{<t})$ be the next-token distribution under
+teacher forcing. Excluding the end-of-sequence marker from the response,
+we compute the mean negative log-likelihood (NLL) and the mean
+predictive entropy
+\[
+ s_{\mathrm{NLL}}=-\frac1T\sum_{t=1}^T\log p_t(a_t),\qquad
+ s_{\mathrm{ent}}=-\frac1T\sum_{t=1}^T\sum_v p_t(v)\log p_t(v).
+\]
+
+\lead{Generator self-assessment.}
+We append a prompt to the original sequence asking whether the response
+contains unsupported or incorrect claims. We use the probability of
+\texttt{Yes} after normalizing over the logits for \texttt{Yes} and
+\texttt{No}. We use the base Qwen2.5-0.5B model without instruction
+tuning.
+
+\newpage
+\section{Results}
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & AUROC & Group AUROC & AP & $F_1$ & Accuracy\\
+\midrule
+\input metrics.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 1.} Hallucination detection performance on
+SMILES. Group AUROC uses folds grouped by context. All other metrics use
+stratified folds. The first three models were trained on the target labels.
+
+\input{interpretation}
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Method & Stratified & Grouped by context\\
+\midrule
+\input gaps.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 2.} AUROC of each method minus that of the
+linear classifier on hidden states, with paired 95\% confidence
+intervals. Negative values favor the linear classifier.
+
+\begin{center}
+\includegraphics[width=0.84\linewidth]{curves.pdf}
+\end{center}
+\noindent\textbf{Figure 1.} ROC and precision--recall curves for the
+linear classifier, response-only TF--IDF, and the two external
+verifiers. The curves use predictions from stratified cross-validation.
+Dashed lines mark the ROC diagonal and the positive-class prevalence
+on the precision--recall plot.
+
+\newpage
+\lead{Sensitivity to the splitting scheme.}
+Under context grouping, the linear classifier's AUROC decreases from
+0.760 to 0.759. Its margin over the strongest lexical model is 0.092
+under stratification and 0.082 under context grouping. Both confidence
+intervals exclude zero. For HHEM, both intervals include zero.
+The AUROC ordering of the two leading methods remains uncertain on
+this dataset.
+
+\lead{Dependence on response length.}
+The median response length is 77 words for the positive class and
+34.5 words for the negative class, using whitespace tokenization.
+Ranking responses by length yields an AUROC of 0.644. In max pooling,
+the number of positions over which the maximum is taken depends on
+sequence length. Differences in response length between classes may
+therefore account for some of the classifier's predictive performance.
+We did not estimate this contribution separately.
+
+\lead{Comparison with the original study.}
+In the SMILES study~\cite{smiles}, classification using the last token
+of the final layer yielded an AUROC of 0.669. An alternative
+configuration with max pooling over intermediate layers achieved 0.766,
+and learned attention over layers achieved 0.770. Under context
+grouping, combining hidden-state, geometric, and lexical features
+yielded 0.774. These estimates come from a search over configurations.
+For the paired comparisons in Table~2, we fixed one configuration from
+the original study in advance, based on prior experiments on the same
+corpus.
+
+The original study also reported an AUROC of 0.762 on 989
+Llama-2-7B-chat responses from RAGTruth. A response was labeled
+positive if it contained at least one annotated hallucination span.
+The generator, labeling scheme, and feature set all changed, so the
+similarity of the estimates provides insufficient evidence of
+cross-model transfer.
+
+\section{Conclusion}
+Linear probing of the intermediate layers of Qwen2.5-0.5B yields the
+highest observed AUROC among the eight methods evaluated on SMILES.
+The advantage over lexical models persists when training and validation
+folds share no contexts. Establishing a difference from HHEM requires
+a more precise estimate of the AUROC difference. Automatic labeling,
+unequal access to target labels, and the dependence of labels on
+response length limit the interpretation of the results. Evaluation
+on an independent, expert-annotated dataset could test the sensitivity
+of the results to a change in the hallucination criterion.
+
+\begin{thebibliography}{9}\small
+\bibitem{saplma} A. Azaria and T. Mitchell. 2023.
+\href{https://aclanthology.org/2023.findings-emnlp.68/}{The Internal State of an LLM Knows When It's Lying}. Findings of EMNLP.
+\bibitem{selfcheck} P. Manakul, A. Liusie, and M. Gales. 2023.
+\href{https://aclanthology.org/2023.emnlp-main.557/}{SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models}. EMNLP.
+\bibitem{ragtruth} C. Niu et al. 2024.
+\href{https://aclanthology.org/2024.acl-long.585/}{RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models}. ACL.
+\bibitem{hhem} Vectara. \href{https://huggingface.co/vectara/hallucination_evaluation_model}{HHEM-2.1-Open}. Model card, Table 2 and inference code.
+\bibitem{qwen} Qwen Team. \href{https://huggingface.co/Qwen/Qwen2.5-0.5B}{Qwen2.5-0.5B}. Base model weights.
+\bibitem{smiles} M. Leontyev. 2026.
+\href{https://github.com/Leamich/SMILES-2026-Hallucination-Detection/tree/49f0bdee46e6f0f81611b706946f03f45b6404d8}{Detecting LLM Hallucinations from Hidden States}. SMILES project, data, and results archive.
+\bibitem{squad} P. Rajpurkar et al. 2016.
+\href{https://aclanthology.org/D16-1264/}{SQuAD: 100,000+ Questions for Machine Comprehension of Text}. EMNLP.
+\bibitem{nli} Sentence Transformers. \href{https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall}{NLI DeBERTa-v3-xsmall}. Model card.
+\end{thebibliography}
+\end{document}

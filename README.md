@@ -1,6 +1,6 @@
 # Detecting unsupported answers in grounded QA
 
-[Отчёт на русском языке](report/paper.pdf) | [LaTeX source](report/paper.tex) | [Stratified metrics](results/ods_metrics.csv) | [Context-held-out metrics](results/ods_group_metrics.csv)
+**[English report (PDF)](report/en/paper.pdf)** | [LaTeX source](report/en/paper.tex) | [Отчёт на русском языке](report/paper.pdf) | [Stratified metrics](results/ods_metrics.csv) | [Context-held-out metrics](results/ods_group_metrics.csv)
 
 This ODS NLP Course project extends the [original SMILES study](https://github.com/Leamich/SMILES-2026-Hallucination-Detection/tree/49f0bdee46e6f0f81611b706946f03f45b6404d8). The question is whether a supervised probe on a frozen language model ranks unsupported answers better than lexical classifiers, uncertainty scores and external verifiers.
 
@@ -18,19 +18,18 @@ SMILES supplied 483 positive and 206 negative labels in [data/dataset.csv](data/
 
 ## Reproduce the paper
 
-Run commands from the repository root. Building the Russian PDF requires XeLaTeX and Times New Roman. Metric replay works offline without model weights, hidden states or a GPU. The tested analysis environment used Python 3.13, NumPy 2.5.3, pandas 3.1.1, SciPy 1.18.1, scikit-learn 1.9.1 and Matplotlib 3.11.2.
+Run commands from the repository root. Building either PDF requires XeLaTeX and Times New Roman. Metric replay works offline without model weights, hidden states or a GPU. The tested analysis environment used Python 3.13, NumPy 2.5.3, pandas 3.1.1, SciPy 1.18.1, scikit-learn 1.9.1 and Matplotlib 3.11.2.
 
 ```sh
 python ods_compare.py --replay
 python ods_compare.py --group --replay
 python -m unittest test_ods
-python ods_report.py tables
-cd report
+cd report/en
 xelatex -halt-on-error paper.tex
 xelatex -halt-on-error paper.tex
 ```
 
-The two replay commands validate labels, row IDs and folds in [stratified scores](results/ods_scores.csv) and [grouped scores](results/ods_group_scores.csv). They regenerate metrics, including paired intervals. The tables command regenerates the two TeX tables and figure. Prose refers to these specific runs.
+The two replay commands validate labels, row IDs and folds in [stratified scores](results/ods_scores.csv) and [grouped scores](results/ods_group_scores.csv). They regenerate metrics, including paired intervals. The English build uses the checked-in tables and figure in `report/en/`. To regenerate the Russian tables and figure, run `python ods_report.py tables` from the repository root and compile in `report/`. Prose refers to these specific runs.
 
 ### Refit the classifiers
 
