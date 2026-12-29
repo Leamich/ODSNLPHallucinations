@@ -1,0 +1,42 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Generated predictions (regenerate with `python run.py predict`)
+predictions.csv
+
+# Pipeline hidden-state caches (large; regenerate with `python run.py extract`)
+cache/*.npz
+
+# HuggingFace model cache
+.cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+slides/out/*.aux
+slides/out/*.log
+slides/out/*.nav
+slides/out/*.out
+slides/out/*.snm
+slides/out/*.toc
+
+# ODS paper build products
+report/*.aux
+report/*.log
+report/*.out
+
+/ODS-hallucinations.zip
+
+# Upstream demo and presentation retained locally
+/app.py
+/save_probe.py
+/probe.joblib
+/slides/

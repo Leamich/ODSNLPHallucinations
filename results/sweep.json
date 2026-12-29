@@ -1,0 +1,790 @@
+[
+  {
+    "name": "seq_attn_midband",
+    "scheme": "stratified",
+    "threshold": 0.26209425926208496,
+    "threshold_nested_mean": 0.3002297103404999,
+    "acc_mean": 0.7285517825029092,
+    "acc_std": 0.02498190788047727,
+    "f1_mean": 0.8181259269461627,
+    "auc_mean": 0.7755067830501574,
+    "oof_auc": 0.7704275462823373,
+    "oof_acc": 0.7532656023222061,
+    "oof_auprc": 0.8789243210835213,
+    "oof_mcc": 0.34292375661462615,
+    "oof_balanced_acc": 0.6319222496934612,
+    "oof_ece": 0.15592422845661205,
+    "oof_ece_calibrated": 0.04052472299108894,
+    "oof_auarc": 0.8621078250788984,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "seqlayer",
+      "kwargs": {
+        "arch": "attn"
+      }
+    }
+  },
+  {
+    "name": "seq_attn_max",
+    "scheme": "stratified",
+    "threshold": 0.3296990394592285,
+    "threshold_nested_mean": 0.31025108098983767,
+    "acc_mean": 0.7459642441552946,
+    "acc_std": 0.021579657237081065,
+    "f1_mean": 0.8274010925738994,
+    "auc_mean": 0.7728376657846109,
+    "oof_auc": 0.7690807855434281,
+    "oof_acc": 0.760522496371553,
+    "oof_auprc": 0.8740988459380132,
+    "oof_mcc": 0.4069088062336884,
+    "oof_balanced_acc": 0.6941697320549156,
+    "oof_ece": 0.1613993519600832,
+    "oof_ece_calibrated": 0.04223726880439699,
+    "oof_auarc": 0.8610552520835978,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "seqlayer",
+      "kwargs": {
+        "arch": "attn"
+      }
+    }
+  },
+  {
+    "name": "ens_geo_surf_hidden",
+    "scheme": "stratified",
+    "threshold": 0.17695329535526555,
+    "threshold_nested_mean": 0.18656645457029208,
+    "acc_mean": 0.730032793822067,
+    "acc_std": 0.012678195893123752,
+    "f1_mean": 0.8103510370140432,
+    "auc_mean": 0.7686151721605582,
+    "oof_auc": 0.7670505939817885,
+    "oof_acc": 0.7460087082728593,
+    "oof_auprc": 0.8813025137627062,
+    "oof_mcc": 0.3690873525053776,
+    "oof_balanced_acc": 0.6754658385093169,
+    "oof_ece": 0.35587187316687335,
+    "oof_ece_calibrated": 0.04770412416025714,
+    "oof_auarc": 0.8640920793266176,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp"
+      ],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "ensemble",
+      "kwargs": {
+        "members": [
+          {
+            "name": "logreg",
+            "kwargs": {
+              "C": 0.3
+            }
+          },
+          {
+            "name": "mahalanobis"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "midband_max_resp",
+    "scheme": "stratified",
+    "threshold": 0.395,
+    "threshold_nested_mean": 0.3605965800048293,
+    "acc_mean": 0.735840473923622,
+    "acc_std": 0.011943312478669291,
+    "f1_mean": 0.8138034826203511,
+    "auc_mean": 0.7681148623433951,
+    "oof_auc": 0.7664978190516392,
+    "oof_acc": 0.7474600870827286,
+    "oof_auprc": 0.8802055350742952,
+    "oof_mcc": 0.3942106942428225,
+    "oof_balanced_acc": 0.6959888640977707,
+    "oof_ece": 0.1284020985145336,
+    "oof_ece_calibrated": 0.03389020241525921,
+    "oof_auarc": 0.8606424517616235,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.5
+      }
+    }
+  },
+  {
+    "name": "fusion_nopca_L2",
+    "scheme": "stratified",
+    "threshold": 0.41500000000000004,
+    "threshold_nested_mean": 0.3864484958655043,
+    "acc_mean": 0.7401671427060192,
+    "acc_std": 0.013237973468841355,
+    "f1_mean": 0.8227983601843105,
+    "auc_mean": 0.7674444773718723,
+    "oof_auc": 0.7660857504673462,
+    "oof_acc": 0.7489114658925979,
+    "oof_auprc": 0.886545735884728,
+    "oof_mcc": 0.37041900021601887,
+    "oof_balanced_acc": 0.6733602685481115,
+    "oof_ece": 0.14992317559180657,
+    "oof_ece_calibrated": 0.04726795776341144,
+    "oof_auarc": 0.8662989037075266,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp"
+      ],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.05
+      }
+    }
+  },
+  {
+    "name": "L13max_geo_surface",
+    "scheme": "stratified",
+    "threshold": 0.215,
+    "threshold_nested_mean": 0.18566686402138247,
+    "acc_mean": 0.7474664127790119,
+    "acc_std": 0.008231700628817914,
+    "f1_mean": 0.8353044074424056,
+    "auc_mean": 0.7650654083400186,
+    "oof_auc": 0.7644575770367243,
+    "oof_acc": 0.7518142235123367,
+    "oof_auprc": 0.881140031332841,
+    "oof_mcc": 0.35067290610752494,
+    "oof_balanced_acc": 0.6475909063498764,
+    "oof_ece": 0.16191540963294374,
+    "oof_ece_calibrated": 0.0557824547249657,
+    "oof_auarc": 0.8624814465253487,
+    "feature": {
+      "layers": [
+        13
+      ],
+      "poolings": [
+        "max_resp"
+      ],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.1
+      }
+    }
+  },
+  {
+    "name": "best_single_L13_max",
+    "scheme": "stratified",
+    "threshold": 0.17500000000000002,
+    "threshold_nested_mean": 0.09507756092244755,
+    "acc_mean": 0.7285940971120279,
+    "acc_std": 0.009744850989312834,
+    "f1_mean": 0.8257583410882259,
+    "auc_mean": 0.75774754940112,
+    "oof_auc": 0.7565378198556756,
+    "oof_acc": 0.7474600870827286,
+    "oof_auprc": 0.8760711371805592,
+    "oof_mcc": 0.3401531277862104,
+    "oof_balanced_acc": 0.6444853162877646,
+    "oof_ece": 0.1958687509764137,
+    "oof_ece_calibrated": 0.05215254342911071,
+    "oof_auarc": 0.8583584455453356,
+    "feature": {
+      "layers": [
+        13
+      ],
+      "poolings": [
+        "max_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.5
+      }
+    }
+  },
+  {
+    "name": "geo_plus_surface",
+    "scheme": "stratified",
+    "threshold": 0.2683077129693258,
+    "threshold_nested_mean": 0.2721112094139653,
+    "acc_mean": 0.732889029937586,
+    "acc_std": 0.02863254460505535,
+    "f1_mean": 0.8244513744708296,
+    "auc_mean": 0.7525144456617616,
+    "oof_auc": 0.7503165892781763,
+    "oof_acc": 0.7547169811320755,
+    "oof_auprc": 0.8541889451907589,
+    "oof_mcc": 0.35783755059316,
+    "oof_balanced_acc": 0.6496612997246176,
+    "oof_ece": 0.1570568168169179,
+    "oof_ece_calibrated": 0.031513878567853426,
+    "oof_auarc": 0.8419400299964598,
+    "feature": {
+      "layers": "last",
+      "poolings": [],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {}
+    }
+  },
+  {
+    "name": "seq_gru_midband",
+    "scheme": "stratified",
+    "threshold": 0.21696484088897705,
+    "threshold_nested_mean": 0.23863024711608888,
+    "acc_mean": 0.7199090235903945,
+    "acc_std": 0.028600489378842638,
+    "f1_mean": 0.8210830845263309,
+    "auc_mean": 0.7524857214698805,
+    "oof_auc": 0.7465476692998854,
+    "oof_acc": 0.737300435413643,
+    "oof_auprc": 0.8686137593140904,
+    "oof_mcc": 0.27634560887095505,
+    "oof_balanced_acc": 0.5857353916661642,
+    "oof_ece": 0.15940263190445947,
+    "oof_ece_calibrated": 0.055686395871801006,
+    "oof_auarc": 0.8494181714099298,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "seqlayer",
+      "kwargs": {
+        "arch": "gru"
+      }
+    }
+  },
+  {
+    "name": "midband_multipool",
+    "scheme": "stratified",
+    "threshold": 0.07,
+    "threshold_nested_mean": 0.09613746721810874,
+    "acc_mean": 0.7168941076906802,
+    "acc_std": 0.03134980702748508,
+    "f1_mean": 0.8205532326269676,
+    "auc_mean": 0.7479526748047304,
+    "oof_auc": 0.7442159641399827,
+    "oof_acc": 0.7343976777939042,
+    "oof_auprc": 0.8653331082428779,
+    "oof_mcc": 0.2679253844869387,
+    "oof_balanced_acc": 0.5878409616273694,
+    "oof_ece": 0.15571473915002715,
+    "oof_ece_calibrated": 0.033107620837244875,
+    "oof_auarc": 0.8466581632640798,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp",
+        "mean_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.3
+      }
+    }
+  },
+  {
+    "name": "geometric_only",
+    "scheme": "stratified",
+    "threshold": 0.35198704487370036,
+    "threshold_nested_mean": 0.352041998082486,
+    "acc_mean": 0.753200042314609,
+    "acc_std": 0.02854223503494771,
+    "f1_mean": 0.8293925190112089,
+    "auc_mean": 0.7412995507900586,
+    "oof_auc": 0.7399646224044705,
+    "oof_acc": 0.7547169811320755,
+    "oof_auprc": 0.8445041031601168,
+    "oof_mcc": 0.38948775976935557,
+    "oof_balanced_acc": 0.684460994190838,
+    "oof_ece": 0.1651803372257623,
+    "oof_ece_calibrated": 0.055880232563301956,
+    "oof_auarc": 0.8300852994090729,
+    "feature": {
+      "layers": "last",
+      "poolings": [],
+      "use_geometric": true,
+      "use_surface": false,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {}
+    }
+  },
+  {
+    "name": "midband_mean_resp",
+    "scheme": "stratified",
+    "threshold": 0.05497869177295309,
+    "threshold_nested_mean": 0.08788795537585767,
+    "acc_mean": 0.7213371416481541,
+    "acc_std": 0.007275052311301826,
+    "f1_mean": 0.823850655308837,
+    "auc_mean": 0.739106933318965,
+    "oof_auc": 0.7387786689179683,
+    "oof_acc": 0.7343976777939042,
+    "oof_auprc": 0.8666624306771562,
+    "oof_mcc": 0.2657807584459692,
+    "oof_balanced_acc": 0.5836649982914229,
+    "oof_ece": 0.1563539271896776,
+    "oof_ece_calibrated": 0.031097658248203926,
+    "oof_auarc": 0.8468604619632423,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "mean_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.5
+      }
+    }
+  },
+  {
+    "name": "fusion_logreg",
+    "scheme": "stratified",
+    "threshold": 0.13,
+    "threshold_nested_mean": 0.15843644718524763,
+    "acc_mean": 0.7212525124299164,
+    "acc_std": 0.03342675014986653,
+    "f1_mean": 0.8224983902422928,
+    "auc_mean": 0.7361986930804506,
+    "oof_auc": 0.7341956622243662,
+    "oof_acc": 0.7416545718432511,
+    "oof_auprc": 0.8561366396175969,
+    "oof_mcc": 0.2984508946439645,
+    "oof_balanced_acc": 0.6055448350720618,
+    "oof_ece": 0.15096172239870648,
+    "oof_ece_calibrated": 0.03525229075956759,
+    "oof_auarc": 0.8404639961997988,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp"
+      ],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.3
+      }
+    }
+  },
+  {
+    "name": "fusion_ensemble",
+    "scheme": "stratified",
+    "threshold": 0.3448460243702282,
+    "threshold_nested_mean": 0.3432282016605715,
+    "acc_mean": 0.7285412038506295,
+    "acc_std": 0.022936957738715225,
+    "f1_mean": 0.8230903670656436,
+    "auc_mean": 0.7318865969403434,
+    "oof_auc": 0.7297332609700697,
+    "oof_acc": 0.737300435413643,
+    "oof_auprc": 0.8588243487054432,
+    "oof_mcc": 0.29893641046711744,
+    "oof_balanced_acc": 0.6191430983537357,
+    "oof_ece": 0.11427055299215888,
+    "oof_ece_calibrated": 0.044603346281444946,
+    "oof_auarc": 0.8423887183101297,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp"
+      ],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "ensemble",
+      "kwargs": {
+        "members": [
+          {
+            "name": "logreg",
+            "kwargs": {
+              "C": 0.3
+            }
+          },
+          {
+            "name": "mlp",
+            "kwargs": {
+              "hidden": [
+                64
+              ],
+              "alpha": 0.01
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "midband_std_resp",
+    "scheme": "stratified",
+    "threshold": 0.20436629155506594,
+    "threshold_nested_mean": 0.2058074697158298,
+    "acc_mean": 0.7328996085898657,
+    "acc_std": 0.022307902146009927,
+    "f1_mean": 0.8260131470259633,
+    "auc_mean": 0.7308764483079293,
+    "oof_auc": 0.7273714044503408,
+    "oof_acc": 0.7402031930333817,
+    "oof_auprc": 0.8517066340151154,
+    "oof_mcc": 0.3100614136307488,
+    "oof_balanced_acc": 0.6253894550644234,
+    "oof_ece": 0.1524353161738567,
+    "oof_ece_calibrated": 0.02992118632225054,
+    "oof_auarc": 0.8371460888395643,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "std_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {
+        "C": 0.5
+      }
+    }
+  },
+  {
+    "name": "surface_only",
+    "scheme": "stratified",
+    "threshold": 0.3492954104784414,
+    "threshold_nested_mean": 0.34396289212336095,
+    "acc_mean": 0.725600338516873,
+    "acc_std": 0.03894167578248875,
+    "f1_mean": 0.8165681269525802,
+    "auc_mean": 0.7285365367230623,
+    "oof_auc": 0.7256326760336891,
+    "oof_acc": 0.7387518142235123,
+    "oof_auprc": 0.8478938073879472,
+    "oof_mcc": 0.3314949650430946,
+    "oof_balanced_acc": 0.6494100383927315,
+    "oof_ece": 0.17071706502605472,
+    "oof_ece_calibrated": 0.04778683088705644,
+    "oof_auarc": 0.8323921274730137,
+    "feature": {
+      "layers": "last",
+      "poolings": [],
+      "use_geometric": false,
+      "use_surface": true,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {}
+    }
+  },
+  {
+    "name": "fusion_mlp",
+    "scheme": "stratified",
+    "threshold": 0.1237243190407753,
+    "threshold_nested_mean": 0.13825428895652295,
+    "acc_mean": 0.6893896117634613,
+    "acc_std": 0.01576093518796045,
+    "f1_mean": 0.8067667462213043,
+    "auc_mean": 0.6823191311349784,
+    "oof_auc": 0.6811493698365796,
+    "oof_acc": 0.7111756168359942,
+    "oof_auprc": 0.8334788098327326,
+    "oof_mcc": 0.17967254500417312,
+    "oof_balanced_acc": 0.5573579368429517,
+    "oof_ece": 0.18025728803059277,
+    "oof_ece_calibrated": 0.032091047147782964,
+    "oof_auarc": 0.817704706255957,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "max_resp",
+        "std_resp"
+      ],
+      "use_geometric": true,
+      "use_surface": true,
+      "standardize": true,
+      "pca": 128
+    },
+    "probe": {
+      "name": "mlp",
+      "kwargs": {
+        "hidden": [
+          64
+        ],
+        "alpha": 0.01
+      }
+    }
+  },
+  {
+    "name": "baseline_last_lastlayer",
+    "scheme": "stratified",
+    "threshold": 0.0,
+    "threshold_nested_mean": 0.02439780138195254,
+    "acc_mean": 0.6923198984449381,
+    "acc_std": 0.01313722105115778,
+    "f1_mean": 0.8174104135348713,
+    "auc_mean": 0.6694350775889937,
+    "oof_auc": 0.6689380691069168,
+    "oof_acc": 0.7010159651669086,
+    "oof_auprc": 0.811375599716549,
+    "oof_mcc": 0.0,
+    "oof_balanced_acc": 0.5,
+    "oof_ece": 0.19569519769837174,
+    "oof_ece_calibrated": 0.06652604540705939,
+    "oof_auarc": 0.7997426704370496,
+    "feature": {
+      "layers": "last",
+      "poolings": [
+        "last"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": null
+    },
+    "probe": {
+      "name": "logreg",
+      "kwargs": {}
+    }
+  },
+  {
+    "name": "mahalanobis_mid",
+    "scheme": "stratified",
+    "threshold": 0.0,
+    "threshold_nested_mean": 0.0,
+    "acc_mean": 0.7010155506188511,
+    "acc_std": 0.0028101408765772895,
+    "f1_mean": 0.8242285799915239,
+    "auc_mean": 0.5426891131945193,
+    "oof_auc": 0.5332871012482663,
+    "oof_acc": 0.7010159651669086,
+    "oof_auprc": 0.7502667521712534,
+    "oof_mcc": 0.0,
+    "oof_balanced_acc": 0.5,
+    "oof_ece": 0.6526804084657799,
+    "oof_ece_calibrated": 0.027824756714298567,
+    "oof_auarc": 0.7436032543163578,
+    "feature": {
+      "layers": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "poolings": [
+        "mean_resp"
+      ],
+      "use_geometric": false,
+      "use_surface": false,
+      "standardize": true,
+      "pca": 64
+    },
+    "probe": {
+      "name": "mahalanobis",
+      "kwargs": {}
+    }
+  }
+]

@@ -1,0 +1,3 @@
+# Embedded newlines are part of the tokenized prompts.
+data/*.csv -text
+data_ragtruth/*.csv -text

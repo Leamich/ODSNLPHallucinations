@@ -1,0 +1,24 @@
+{
+  "within": [
+    {
+      "dataset": "smiles",
+      "model": "Qwen2.5-0.5B",
+      "n": 689,
+      "baseline": 0.7010159651669086,
+      "config": "midband_max",
+      "acc": 0.7416545718432511,
+      "auroc": 0.7602564875675893
+    },
+    {
+      "dataset": "ragtruth",
+      "model": "Llama-2-7b-chat-hf",
+      "n": 989,
+      "baseline": 0.5156723963599595,
+      "config": "fusion",
+      "acc": 0.7057633973710818,
+      "auroc": 0.7624544598632772
+    }
+  ],
+  "transfer": [],
+  "approach": "fusion_nopca_L2"
+}
